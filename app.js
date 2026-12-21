@@ -18,7 +18,19 @@ function pl(n,t){return `<a class="clk" href="player.html?n=${encodeURIComponent
 function gameRow(g){return `<div class="game"><div class="t ${g.as>g.hs?'win':''}">${tl(g.away)}</div><div class="m"><span class="score">${g.as} : ${g.hs}</span><br>${g.date} · ${g.place}</div><div class="t r ${g.hs>g.as?'win':''}">${tl(g.home)}</div></div>`}
 function schRow(g){return `<div class="game"><div class="t">${tl(g.away)}</div><div class="m"><b>${g.stage}</b>${g.note?' · '+esc(g.note):''}<br>${g.date} ${g.time} · ${g.place}</div><div class="t r">${tl(g.home)}</div></div>`}
 function table(h,rows,left=[0]){return `<div class="wrap"><table><thead><tr>${h.map((x,i)=>`<th class="${left.includes(i)?'l':''}">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`}
-function stRow(r,i){return `<tr ${sty(r[0])}><td style="border-left:4px solid var(--c1)">${i+1}</td><td class="l"><b>${tl(r[0])}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td></tr>`}
+function stRow(r,i){return `<tr ${sty(r[0])}${favT()===r[0]?' class="fav"':""}><td style="border-left:4px solid var(--c1)">${i+1}</td><td class="l"><b>${tl(r[0])}</b>${favT()===r[0]?" ⭐":""}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td></tr>`}
+function favT(){try{return localStorage.getItem("kbo-fav")||""}catch(e){return ""}}
+function setFav(t){try{t?localStorage.setItem("kbo-fav",t):localStorage.removeItem("kbo-fav")}catch(e){}}
+function favBox(){const f=favT();const opts=TEAMS.map(t=>`<option value="${esc(t)}"${t===f?" selected":""}>${esc(t)}</option>`).join("");
+ const pick=`<select id="favSel" style="padding:8px 10px;border-radius:8px;font-size:15px"><option value="">응원팀 선택</option>${opts}</select>`;
+ if(!f||!TEAMS.includes(f))return `<section><h2>⭐ 내 응원팀</h2><div class="card"><p>응원하는 팀을 고르면 이 자리에 그 팀의 순위와 경기가 먼저 보여요.</p>${pick}</div></section>`;
+ const i=D.standings.findIndex(r=>r[0]===f),r=D.standings[i];
+ const mine=g=>g.home===f||g.away===f;
+ const rc=D.results.filter(mine).slice(0,3),up=D.schedule.filter(mine).slice(0,3);
+ return `<section ${sty(f)}><h2>⭐ 내 응원팀</h2><div class="card" style="border-left:5px solid var(--c1)"><h3 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${bd(f)}${esc(f)} <small style="font-weight:400">${i+1}위 · ${r[3]}승 ${r[4]}패 ${r[5]}무 · 승률 ${r[6]}</small></h3>
+ <p><a class="clk" href="team.html?t=${encodeURIComponent(f)}">팀 상세 페이지 →</a> &nbsp; ${pick}</p></div>
+ <div class="two" style="margin-top:12px"><div><h3>다음 경기</h3>${up.length?up.map(schRow).join(""):'<p class="empty">예정된 경기가 없습니다.</p>'}</div><div><h3>최근 결과</h3>${rc.length?rc.map(gameRow).join(""):'<p class="empty">최근 경기가 없습니다.</p>'}</div></div></section>`}
+function favBind(){const s=$("favSel");if(s)s.onchange=()=>{setFav(s.value);location.reload()}}
 const ST_H=["순위","팀","경기","승","패","무","승률","게임차","최근10경기","연속"];
 /* 선수 목록: 기록 TOP5에 오른 선수 */
 function players(){const m={};Object.entries(D.leaders).forEach(([k,o])=>o.v.forEach((r,i)=>{const key=r[0]+"|"+r[1];(m[key]=m[key]||{n:r[0],t:r[1],g:o.g,recs:[]}).recs.push({k,u:o.u,rank:i+1,val:r[2]})}));return Object.values(m).sort((a,b)=>b.recs.length-a.recs.length)}
