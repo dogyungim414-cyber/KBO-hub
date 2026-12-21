@@ -33,3 +33,5 @@ async function init(active,render){
   catch(e){document.body.innerHTML='<p style="padding:24px">data.json을 불러오지 못했습니다. 파일로 직접 열었다면 <code>python -m http.server</code>로 실행하거나 GitHub Pages에 올려서 확인하세요.</p>';return}
   TEAMS=D.standings.map(r=>r[0]);head(active);render();
 }
+
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
